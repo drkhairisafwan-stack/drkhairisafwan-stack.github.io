@@ -6,20 +6,12 @@
 <title>Dr Mohd Khairi Safwan — Public Health Physician & Researcher</title>
 <meta name="description" content="Public-health physician, DrPH candidate, café co-owner, and builder of AI agent systems. Based in Kota Bharu, Kelantan.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🩺%3C/text%3E%3C/svg%3E">
+<script type="importmap">
+  {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
 <style>
   :root{
-    --ink:#0b0f1a;
-    --paper:#ffffff;
-    --muted:#9aa3bd;
-    --accent:#6b5bff;
-    --accent-2:#22c79a;
-    --amber:#ffb020;
-    --violet:#9b7bff;
-    --danger:#ff5c8a;
-    --card:rgba(255,255,255,.06);
-    --bd:rgba(255,255,255,.12);
-    --shadow:0 20px 60px rgba(11,15,26,.35);
-    --radius:20px;
+    --ink:#0b0f1a;--paper:#ffffff;--muted:#9aa3bd;--accent:#6b5bff;--accent-2:#22c79a;--amber:#ffb020;--violet:#9b7bff;--danger:#ff5c8a;--card:rgba(255,255,255,.06);--bd:rgba(255,255,255,.12);--shadow:0 20px 60px rgba(11,15,26,.35);--radius:20px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
@@ -59,7 +51,13 @@
   .nav-links a{color:var(--muted);font-size:14px;padding:8px 14px;border-radius:10px}
   .nav-links a:hover{color:#fff;background:rgba(255,255,255,.06)}
   footer{border-top:1px solid var(--bd);padding:40px 0;color:var(--muted);font-size:14px}
-  @media (max-width:760px){.grid-3,.grid-2,.grid-4{grid-template-columns:1fr}.nav-links{display:none}section{padding:64px 0}}
+  @media (max-width:760px){.grid-3,.grid-2,.grid-4{grid-template-columns:1fr}.nav-links{display:none}section{padding:64px 0}.hero-canvas{height:320px}}
+  /* Hero 3D */
+  .hero{position:relative;padding-top:90px;padding-bottom:40px;overflow:hidden}
+  .hero-canvas{position:absolute;inset:0;pointer-events:none;opacity:.85}
+  .hero-inner{position:relative;z-index:2}
+  .hero h1{font-size:clamp(44px,7vw,84px)}
+  .hero .lead{font-size:20px;max-width:760px}
 </style>
 </head>
 <body>
@@ -76,13 +74,14 @@
   </div>
 </header>
 
-<section style="padding-top:120px;padding-bottom:60px">
-  <div class="container">
-    <p class="kicker">Public Health · Research · AI</p>
-    <h1>One physician, many hats —<br><span class="grad">all of them worn on purpose.</span></h1>
-    <p class="lead" style="margin-bottom:32px">Public-health physician and DrPH candidate at Universiti Sains Malaysia. Co-owner of Crema by Kupi Sejuk. Builder of an AI agent team that handles my research, my café, and my inbox — so I can focus on the work that matters.</p>
+<section class="hero">
+  <canvas class="hero-canvas" id="hero3d"></canvas>
+  <div class="container hero-inner">
+    <p class="kicker">Public Health · Research · AI · Coffee</p>
+    <h1>I build things that matter —<br><span class="grad">then I make them run without me.</span></h1>
+    <p class="lead" style="margin-bottom:32px">Public-health physician. DrPH candidate. Café co-owner. Builder of an AI agent team that drafts my research, runs my café's content, and triages my inbox — so I can focus on the work only a human can do.</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <a class="btn primary" href="#contact">Contact me for details →</a>
+      <a class="btn primary" href="#contact">Let's talk →</a>
       <a class="btn" href="#work">What I do</a>
     </div>
   </div>
@@ -140,7 +139,7 @@
         <div class="ic">🤖</div>
         <div class="txt">
           <h3>Hermes — AI Agent Team</h3>
-          <p>A multi-bot system with specialist agents (cremabot, drphbot, vision, friday, ultron) coordinated by a boss bot. Handles content drafting, thesis planning, system repairs, and verification — with guardrails so nothing posts or spends without my OK.</p>
+          <p>A multi-bot system with specialist agents coordinated by a boss bot. Handles content drafting, thesis planning, system repairs, and verification — with guardrails so nothing posts or spends without my OK.</p>
         </div>
       </div>
       <div class="feature">
@@ -185,5 +184,62 @@
   </div>
 </footer>
 
+<script type="module">
+import * as THREE from 'three';
+const canvas = document.getElementById('hero3d');
+const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+function resize(){
+  const r=canvas.getBoundingClientRect();
+  renderer.setSize(r.width,r.height,false);
+  camera.aspect=r.width/r.height; camera.updateProjectionMatrix();
+}
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(60,1,0.1,100);
+camera.position.set(0,0,6);
+const group=new THREE.Group();
+scene.add(group);
+
+// floating neural-network nodes
+const N=42;
+const positions=[];
+for(let i=0;i<N;i++){
+  const p=new THREE.Vector3((Math.random()-0.5)*5,(Math.random()-0.5)*3.2,(Math.random()-0.5)*3.2);
+  positions.push(p);
+  const m=new THREE.Mesh(new THREE.SphereGeometry(0.07,16,16),new THREE.MeshStandardMaterial({color:0x9b7bff,emissive:0x6b5bff,emissiveIntensity:1.2,roughness:.3}));
+  m.position.copy(p);
+  group.add(m);
+}
+// connections
+const lineMat=new THREE.LineBasicMaterial({color:0x6b5bff,transparent:true,opacity:.25});
+for(let i=0;i<N;i++){
+  for(let j=i+1;j<N;j++){
+    if(positions[i].distanceTo(positions[j])<2.1){
+      const g=new THREE.BufferGeometry().setFromPoints([positions[i],positions[j]]);
+      group.add(new THREE.Line(g,lineMat));
+    }
+  }
+}
+scene.add(new THREE.AmbientLight(0xffffff,.6));
+const pl=new THREE.PointLight(0x22c79a,1.2,20); pl.position.set(3,2,4); scene.add(pl);
+
+let mx=0,my=0,targetX=0,targetY=0;
+window.addEventListener('mousemove',e=>{targetX=(e.clientX/window.innerWidth-0.5)*0.6;targetY=(e.clientY/window.innerHeight-0.5)*0.6;});
+resize(); window.addEventListener('resize',resize);
+const clock=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  group.rotation.y += 0.0015;
+  group.rotation.x += 0.0006;
+  mx += (targetX-mx)*0.05; my += (targetY-my)*0.05;
+  group.rotation.y += mx*0.02; group.rotation.x += my*0.02;
+  // gentle breathing
+  const s=1+Math.sin(t*0.6)*0.03;
+  group.scale.set(s,s,s);
+  renderer.render(scene,camera);
+}
+animate();
+</script>
 </body>
 </html>
