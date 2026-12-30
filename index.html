@@ -7,19 +7,36 @@
 <meta name="description" content="Public-health physician, DrPH candidate, café co-owner, and builder of AI agent systems. Based in Kota Bharu, Kelantan.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🩺%3C/text%3E%3C/svg%3E">
 <script type="importmap">
-  {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+  {"imports":{"three":"./js/three.module.js"}}
 </script>
 <style>
   :root{
-    --ink:#0b0f1a;--paper:#ffffff;--muted:#9aa3bd;--accent:#6b5bff;--accent-2:#22c79a;--amber:#ffb020;--violet:#9b7bff;--danger:#ff5c8a;--card:rgba(255,255,255,.06);--bd:rgba(255,255,255,.12);--shadow:0 20px 60px rgba(11,15,26,.35);--radius:20px;
+    --ink:#0b0f1a;--paper:#ffffff;--muted:#9aa3bd;--accent:#6b5bff;--accent-2:#22c79a;--amber:#ffb020;--violet:#9b7bff;--danger:#ff5c8a;--blood:#b3122e;--blood-glow:#ff4d5a;--card:rgba(255,255,255,.06);--bd:rgba(255,255,255,.12);--shadow:0 20px 60px rgba(11,15,26,.35);--radius:20px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:radial-gradient(1400px 700px at 80% -10%,#2a2470 0%,transparent 55%),radial-gradient(900px 500px at -10% 110%,#0f4d5a 0%,transparent 50%),#0d0f1f;color:#eef1ff;line-height:1.6;overflow-x:hidden}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1400px 700px at 80% -10%,#2a2470 0%,transparent 55%),
+      radial-gradient(900px 500px at -10% 110%,#0f4d5a 0%,transparent 50%),
+      #0d0f1f;
+    color:#eef1ff;line-height:1.6;overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;
+    background:radial-gradient(600px 400px at 50% 50%,color-mix(in srgb,var(--blood) 15%,transparent),transparent 60%);
+    pointer-events:none;z-index:0;opacity:.5;
+    animation:bloodPulse 6s ease-in-out infinite alternate;
+  }
+  @keyframes bloodPulse{
+    from{opacity:.35;transform:scale(1)}
+    to{opacity:.7;transform:scale(1.15)}
+  }
   a{color:var(--accent);text-decoration:none;font-weight:600}
   a:hover{color:#8c7bff}
-  .container{max-width:1080px;margin:0 auto;padding:0 24px}
-  section{padding:88px 0}
+  .container{max-width:1080px;margin:0 auto;padding:0 24px;position:relative;z-index:2}
+  section{padding:88px 0;position:relative;z-index:2}
   .kicker{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:800}
   h1{font-size:clamp(40px,6vw,68px);line-height:1.05;margin:0 0 20px;font-weight:900;letter-spacing:-.02em}
   h2{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 14px;font-weight:900;letter-spacing:-.015em}
@@ -30,6 +47,8 @@
   .btn:hover{border-color:var(--accent);color:#fff}
   .btn.primary{background:linear-gradient(90deg,var(--accent),var(--violet));border-color:transparent;color:#fff}
   .btn.primary:hover{filter:brightness(1.1)}
+  .btn.blood{background:linear-gradient(90deg,var(--blood),var(--blood-glow));border-color:transparent;color:#fff}
+  .btn.blood:hover{filter:brightness(1.15)}
   .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:26px 28px;backdrop-filter:blur(6px)}
   .card p{font-size:15px;color:var(--muted);margin:0;line-height:1.55}
   .pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--c,var(--accent)) 22%,transparent);color:var(--c,var(--accent));margin-bottom:10px}
@@ -44,20 +63,27 @@
   .feature .ic{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--accent) 18%,transparent)}
   .feature .txt h3{margin-bottom:4px}
   .feature .txt p{font-size:15px;color:var(--muted);margin:0}
-  header{position:sticky;top:0;background:color-mix(in srgb,#0d0f1f 70%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);z-index:100}
+  header{position:sticky;top:0;background:color-mix(in srgb,#0d0f1f 70%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);z-index:50}
   .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:#eef1ff}
   .nav-links{display:flex;gap:6px}
   .nav-links a{color:var(--muted);font-size:14px;padding:8px 14px;border-radius:10px}
   .nav-links a:hover{color:#fff;background:rgba(255,255,255,.06)}
   footer{border-top:1px solid var(--bd);padding:40px 0;color:var(--muted);font-size:14px}
-  @media (max-width:760px){.grid-3,.grid-2,.grid-4{grid-template-columns:1fr}.nav-links{display:none}section{padding:64px 0}.hero-canvas{height:320px}}
+  @media (max-width:760px){.grid-3,.grid-2,.grid-4{grid-template-columns:1fr}.nav-links{display:none}section{padding:64px 0}.hero-canvas{height:340px}}
   /* Hero 3D */
-  .hero{position:relative;padding-top:90px;padding-bottom:40px;overflow:hidden}
-  .hero-canvas{position:absolute;inset:0;pointer-events:none;opacity:.85}
+  .hero{position:relative;padding-top:90px;padding-bottom:40px;overflow:hidden;z-index:2}
+  .hero-canvas{position:absolute;inset:0;pointer-events:none;z-index:1}
   .hero-inner{position:relative;z-index:2}
   .hero h1{font-size:clamp(44px,7vw,84px)}
   .hero .lead{font-size:20px;max-width:760px}
+  /* Fallback motion if WebGL fails */
+  .no-webgl .hero::before{
+    content:"";position:absolute;inset:-10% -10%;
+    background:conic-gradient(from 0deg,transparent,#2a2470,#0f4d5a,transparent);
+    animation:spin 10s linear infinite;opacity:.35;pointer-events:none;z-index:0;
+  }
+  @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -82,7 +108,7 @@
     <p class="lead" style="margin-bottom:32px">Public-health physician. DrPH candidate. Café co-owner. Builder of an AI agent team that drafts my research, runs my café's content, and triages my inbox — so I can focus on the work only a human can do.</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
       <a class="btn primary" href="#contact">Let's talk →</a>
-      <a class="btn" href="#work">What I do</a>
+      <a class="btn blood" href="#work">What I do</a>
     </div>
   </div>
 </section>
@@ -187,56 +213,72 @@
 <script type="module">
 import * as THREE from 'three';
 const canvas = document.getElementById('hero3d');
-const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setClearColor(0x000000,0);
 function resize(){
   const r=canvas.getBoundingClientRect();
-  renderer.setSize(r.width,r.height,false);
+  renderer.setSize(Math.max(r.width,1),Math.max(r.height,1),false);
   camera.aspect=r.width/r.height; camera.updateProjectionMatrix();
 }
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(60,1,0.1,100);
-camera.position.set(0,0,6);
+const camera=new THREE.PerspectiveCamera(55,1,0.1,100);
+camera.position.set(0,0,5.5);
 const group=new THREE.Group();
 scene.add(group);
 
-// floating neural-network nodes
-const N=42;
+// floating neural-network nodes (60, brighter)
+const N=60;
 const positions=[];
+const nodeHue = () => 280 + Math.random()*40; // violet-to-pink range
 for(let i=0;i<N;i++){
-  const p=new THREE.Vector3((Math.random()-0.5)*5,(Math.random()-0.5)*3.2,(Math.random()-0.5)*3.2);
+  const p=new THREE.Vector3((Math.random()-0.5)*5.5,(Math.random()-0.5)*3.6,(Math.random()-0.5)*3.6);
   positions.push(p);
-  const m=new THREE.Mesh(new THREE.SphereGeometry(0.07,16,16),new THREE.MeshStandardMaterial({color:0x9b7bff,emissive:0x6b5bff,emissiveIntensity:1.2,roughness:.3}));
+  const col = new THREE.Color().setHSL(nodeHue()/360,0.7,0.6);
+  const m=new THREE.Mesh(new THREE.SphereGeometry(0.085,14,14),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1.5,roughness:.2}));
   m.position.copy(p);
+  m.userData={baseY:p.y,drift:Math.random()*Math.PI*2};
   group.add(m);
 }
 // connections
-const lineMat=new THREE.LineBasicMaterial({color:0x6b5bff,transparent:true,opacity:.25});
+const lineMat=new THREE.LineBasicMaterial({color:0x6b5bff,transparent:true,opacity:.2});
 for(let i=0;i<N;i++){
   for(let j=i+1;j<N;j++){
-    if(positions[i].distanceTo(positions[j])<2.1){
+    if(positions[i].distanceTo(positions[j])<2.3){
       const g=new THREE.BufferGeometry().setFromPoints([positions[i],positions[j]]);
       group.add(new THREE.Line(g,lineMat));
     }
   }
 }
-scene.add(new THREE.AmbientLight(0xffffff,.6));
-const pl=new THREE.PointLight(0x22c79a,1.2,20); pl.position.set(3,2,4); scene.add(pl);
+scene.add(new THREE.AmbientLight(0xffffff,.5));
+const pl=new THREE.PointLight(0xff4d5a,1.4,20); pl.position.set(3,2,4); scene.add(pl);
+const pl2=new THREE.PointLight(0x9b7bff,1.0,20); pl2.position.set(-3,-1,3); scene.add(pl2);
 
 let mx=0,my=0,targetX=0,targetY=0;
-window.addEventListener('mousemove',e=>{targetX=(e.clientX/window.innerWidth-0.5)*0.6;targetY=(e.clientY/window.innerHeight-0.5)*0.6;});
+window.addEventListener('mousemove',e=>{targetX=(e.clientX/window.innerWidth-0.5)*0.8;targetY=(e.clientY/window.innerHeight-0.5)*0.8;});
 resize(); window.addEventListener('resize',resize);
 const clock=new THREE.Clock();
 function animate(){
   requestAnimationFrame(animate);
   const t=clock.getElapsedTime();
-  group.rotation.y += 0.0015;
-  group.rotation.x += 0.0006;
-  mx += (targetX-mx)*0.05; my += (targetY-my)*0.05;
-  group.rotation.y += mx*0.02; group.rotation.x += my*0.02;
-  // gentle breathing
-  const s=1+Math.sin(t*0.6)*0.03;
+  // faster, smoother rotation
+  group.rotation.y += 0.007;
+  group.rotation.x += 0.003;
+  mx += (targetX-mx)*0.04; my += (targetY-my)*0.04;
+  group.rotation.y += mx*0.03; group.rotation.x += my*0.03;
+  // breathing pulse
+  const s=1+Math.sin(t*0.9)*0.025;
   group.scale.set(s,s,s);
+  // node drift + color shimmer
+  group.children.forEach(c=>{
+    if(c.isMesh && c.userData.drift!==undefined){
+      c.position.y = c.userData.baseY + Math.sin(t*1.2 + c.userData.drift)*0.15;
+      c.material.emissiveIntensity = 1.2 + Math.sin(t*1.5 + c.userData.drift)*0.6;
+    }
+  });
+  // light drift
+  pl.position.x = 3 + Math.sin(t*0.7)*1.5;
+  pl2.position.x = -3 + Math.cos(t*0.5)*1.5;
   renderer.render(scene,camera);
 }
 animate();
